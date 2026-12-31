@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#f5f5f7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Theansea" />
+  <title>Theansea • ឃ្លាំងឯកសារផ្ទាល់ខ្លួន</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theansea_theme_v1') || 'light';
+        var theme = saved === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#f5f5f7');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <!-- ================= BOOT SPLASH ================= -->
+  <div id="boot-splash" class="boot-splash">
+    <img src="./icons/icon.svg" alt="Theansea" class="boot-logo" />
+    <strong class="boot-title">Theansea</strong>
+    <span id="boot-splash-text" class="boot-sub">កំពុងបើកកម្មវិធី...</span>
+  </div>
+  <script>
+    window.addEventListener('error', function (e) {
+      var el = document.getElementById('boot-splash-text');
+      if (el) el.textContent = 'មានបញ្ហាផ្ទុកទំព័រ៖ ' + (e.message || 'សូមចុច Reload');
+    });
+  </script>
+
+  <!-- ================= AUTH VIEW ================= -->
+  <div id="auth-view" class="auth-view hidden">
+    <div class="auth-top-util">
+      <button type="button" id="btn-theme-auth" class="icon-btn" aria-label="ប្តូរផ្ទៃខាងក្រោយ ស ឬ ខ្មៅ" title="ផ្ទៃខាងក្រោយ ស / ខ្មៅ">
+        <span id="theme-auth-icon" style="display:inline-flex;align-items:center;justify-content:center;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </span>
+      </button>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="./icons/icon.svg" alt="Theansea" class="brand-logo" />
+        <div>
+          <span id="auth-mode-pill" class="mode-pill">Theansea Cloud</span>
+        </div>
+        <h1 id="auth-heading">Theansea</h1>
+        <p id="auth-subheading" class="subtitle">ផ្ទុក និង Update File • ទូរសព្ទផ្សេងទាញយកបានភ្លាមៗ</p>
+      </div>
+
+      <!-- Cloud Mode Login/Register Tabs -->
+      <div id="cloud-auth-tabs" class="segmented-tabs hidden" style="margin-bottom: 14px;">
+        <button type="button" id="cloud-tab-login" class="seg-btn active">ចូលប្រើ</button>
+        <button type="button" id="cloud-tab-register" class="seg-btn">បង្កើតគណនីថ្មី</button>
+      </div>
+
+      <form id="auth-form" class="form-stack" novalidate>
+        <div id="auth-email-field" class="field hidden">
+          <label for="auth-email">អ៊ីមែល (Email)</label>
+          <input type="email" id="auth-email" autocomplete="email" placeholder="example@gmail.com" />
+        </div>
+
+        <div class="field">
+          <label for="auth-password" id="auth-password-label">ពាក្យសម្ងាត់ (Password ឬ PIN)</label>
+          <div class="password-wrap">
+            <input type="password" id="auth-password" autocomplete="current-password" placeholder="យ៉ាងតិច ៤ តួអក្សរ" minlength="4" required />
+            <button type="button" id="toggle-password" class="icon-btn-subtle" aria-label="បង្ហាញ ឬលាក់ពាក្យសម្ងាត់">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="confirm-password-field" class="field hidden">
+          <label for="auth-password-confirm">បញ្ជាក់ពាក្យសម្ងាត់ម្ដងទៀត</label>
+          <input type="password" id="auth-password-confirm" autocomplete="new-password" placeholder="វាយពាក្យសម្ងាត់ដូចខាងលើ" minlength="4" />
+        </div>
+
+        <p id="auth-info" class="info-box hidden" role="status"></p>
+        <p id="auth-error" class="error-box hidden" role="alert"></p>
+
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full">
+          ចូលប្រើ
+        </button>
+      </form>
+
+      <p id="auth-hint" class="hint-text" style="text-align:center;margin-top:14px;"></p>
+
+      <div class="auth-secondary-actions">
+        <button type="button" id="btn-install-auth" class="btn btn-soft btn-full btn-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>ដាក់ Theansea លើអេក្រង់ទូរសព្ទ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP VIEW ================= -->
+  <div id="app-view" class="app-shell hidden">
+    <!-- Desktop Left Sidebar (Apple Files / Finder) -->
+    <aside class="app-sidebar" aria-label="របារចំហៀង">
+      <div class="sidebar-brand">
+        <img src="./icons/icon.svg" alt="Theansea" class="sidebar-logo" />
+        <div class="sidebar-brand-text">
+          <div class="sidebar-title-row">
+            <span class="sidebar-title">Theansea</span>
+            <span id="sidebar-role-badge" class="role-badge hidden">Admin</span>
+          </div>
+          <span id="sidebar-sync-badge" class="sync-badge synced">
+            <span class="sync-dot"></span>
+            <span id="sidebar-sync-text">បាន Sync</span>
+          </span>
+        </div>
+      </div>
+
+      <div id="sidebar-cta-wrap" class="sidebar-cta hidden">
+        <button type="button" id="btn-sidebar-add" class="btn btn-primary btn-full btn-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>បន្ថែម File</span>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div>
+          <div class="sidebar-group-head">
+            <span class="sidebar-group-label">ទីតាំង</span>
+          </div>
+          <nav class="sidebar-nav" id="sidebar-locations-nav">
+            <button type="button" class="sidebar-item active" data-side-filter="all">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span class="sidebar-item-label">ទាំងអស់</span>
+              <span id="side-count-all" class="sidebar-item-count">0</span>
+            </button>
+            <button type="button" class="sidebar-item" data-side-filter="file">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span class="sidebar-item-label">ឯកសារ (File)</span>
+              <span id="side-count-file" class="sidebar-item-count">0</span>
+            </button>
+            <button type="button" class="sidebar-item" data-side-filter="note">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+              <span class="sidebar-item-label">កំណត់ចំណាំ</span>
+              <span id="side-count-note" class="sidebar-item-count">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <div>
+          <div class="sidebar-group-head">
+            <span class="sidebar-group-label">ថតឯកសារ</span>
+            <button type="button" id="btn-sidebar-new-folder" class="icon-btn-subtle hidden" aria-label="បង្កើត Folder ថ្មី" title="បង្កើត Folder ថ្មី">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+          <nav class="sidebar-nav" id="sidebar-folders-nav"></nav>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" id="btn-sidebar-connect" class="sidebar-item hidden">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span class="sidebar-item-label">ភ្ជាប់ទូរសព្ទ</span>
+        </button>
+        <button type="button" id="btn-sidebar-theme" class="sidebar-item">
+          <span id="sidebar-theme-icon" style="display:inline-flex;align-items:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </span>
+          <span id="sidebar-theme-label" class="sidebar-item-label">ផ្ទៃ ស</span>
+        </button>
+        <button type="button" id="btn-sidebar-settings" class="sidebar-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="sidebar-item-label">ការកំណត់</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="app-workspace">
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="header-left">
+            <img src="./icons/icon.svg" alt="" class="header-logo" />
+            <div class="header-title-group">
+              <div class="header-title-row">
+                <span id="header-view-title" class="header-title">Theansea</span>
+                <span id="role-badge" class="role-badge hidden">Admin</span>
+              </div>
+              <span id="sync-badge" class="sync-badge synced">
+                <span class="sync-dot"></span>
+                <span id="sync-text">បាន Sync</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" id="btn-theme-quick" class="icon-btn" aria-label="ប្តូរផ្ទៃខាងក្រោយ ស ឬ ខ្មៅ" title="ផ្ទៃខាងក្រោយ ស / ខ្មៅ">
+              <span id="theme-quick-icon" style="display:inline-flex;align-items:center;justify-content:center;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              </span>
+              <span id="theme-quick-lock" class="theme-lock-pip hidden" aria-hidden="true">
+                <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+            </button>
+            <button type="button" id="btn-manual-sync" class="icon-btn" aria-label="ទាញទិន្នន័យថ្មី" title="Sync ឥឡូវ">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+            <button type="button" id="btn-install-pwa" class="icon-btn" aria-label="ដាក់ App លើអេក្រង់ទូរសព្ទ" title="ដាក់លើអេក្រង់">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+            <button type="button" id="btn-connect-phones" class="icon-btn hidden" aria-label="ភ្ជាប់ទូរសព្ទផ្សេងទៀត" title="ភ្ជាប់ទូរសព្ទ">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </button>
+            <button type="button" id="btn-account-menu" class="icon-btn" aria-label="ការកំណត់ និងសុវត្ថិភាព" title="ការកំណត់">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Live Update Notification Banner -->
+        <div id="live-update-banner" class="live-banner hidden" role="status">
+          <span id="live-banner-text"></span>
+          <button type="button" id="btn-dismiss-banner" class="icon-btn-subtle" aria-label="បិទ">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Tab 1: Files Workspace -->
+        <div id="files-view-section">
+          <section class="controls-bar" aria-label="ស្វែងរក និងចម្រោះ">
+            <div class="controls-top-row">
+              <div class="search-box">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="search-input" placeholder="ស្វែងរកឈ្មោះ File ឬព័ត៌មាន..." autocomplete="off" />
+                <button type="button" id="btn-clear-search" class="icon-btn-subtle hidden" aria-label="សម្អាត">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="filter-row">
+              <div class="filter-pills" role="tablist">
+                <button type="button" class="pill active" data-filter="all">ទាំងអស់</button>
+                <button type="button" class="pill" data-filter="file">ឯកសារ</button>
+                <button type="button" class="pill" data-filter="note">កំណត់ចំណាំ</button>
+              </div>
+              <span id="item-count" class="item-count">0 ធាតុ</span>
+            </div>
+
+            <!-- Mobile Quick Folder Strip -->
+            <div class="folders-bar" aria-label="ថតឯកសារ">
+              <div id="folders-strip" class="folders-strip"></div>
+              <button type="button" id="btn-new-folder" class="folder-add-btn hidden" title="បង្កើត Folder ថ្មី">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Folder</span>
+              </button>
+            </div>
+
+            <!-- Active Folder Banner -->
+            <div id="active-folder-bar" class="active-folder-bar hidden">
+              <div class="active-folder-info">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <strong id="active-folder-name"></strong>
+              </div>
+              <div id="active-folder-actions" class="active-folder-actions hidden">
+                <button type="button" id="btn-rename-folder" class="action-chip">ប្តូរឈ្មោះ</button>
+                <button type="button" id="btn-delete-folder" class="action-chip danger">លុប Folder</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Inset Grouped Items List -->
+          <section id="items-container" class="items-list" aria-live="polite"></section>
+
+          <!-- Empty State -->
+          <section id="empty-state" class="empty-state hidden">
+            <div class="empty-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h2 id="empty-title">មិនទាន់មានឯកសារនៅឡើយទេ</h2>
+            <p id="empty-subtitle">ចុចប៊ូតុង <strong>បន្ថែម File</strong> ដើម្បីផ្ទុកឯកសារឡើង ហើយទូរសព្ទផ្សេងអាចទាញយកបានភ្លាមៗ។</p>
+          </section>
+        </div>
+
+        <!-- Tab 2 (Mobile): Folders Directory View -->
+        <section id="folders-view-section" class="folders-directory-view hidden" aria-label="បញ្ជីថតឯកសារ">
+          <div class="dir-header">
+            <h2>ថតឯកសារ</h2>
+            <button type="button" id="btn-dir-new-folder" class="btn btn-primary btn-sm hidden">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>បង្កើត Folder</span>
+            </button>
+          </div>
+          <div id="folders-directory-list" class="items-list"></div>
+        </section>
+      </main>
+
+      <!-- iPhone Native Bottom Tab Bar -->
+      <nav class="mobile-tabbar" aria-label="ការរុករកចម្បង">
+        <button type="button" id="tab-files" class="tabbar-btn active">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>ឯកសារ</span>
+        </button>
+        <button type="button" id="tab-folders" class="tabbar-btn">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>ថតឯកសារ</span>
+        </button>
+        <button type="button" id="btn-fab-add" class="tabbar-btn hidden" aria-label="បន្ថែមឯកសារថ្មី">
+          <span class="tabbar-add-pill">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </span>
+          <span>បន្ថែម</span>
+        </button>
+        <button type="button" id="tab-settings" class="tabbar-btn">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>ការកំណត់</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ================= CONNECT OTHER PHONES (QR) MODAL ================= -->
+  <div id="connect-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="connect-modal-title">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h2 id="connect-modal-title">ភ្ជាប់ទូរសព្ទផ្សេងទៀត</h2>
+        <button type="button" class="icon-btn close-modal" data-close="connect-modal" aria-label="បិទ">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="qr-network-tabs" class="qr-tabs hidden"></div>
+
+      <div class="qr-card">
+        <div id="qr-code-box" class="qr-code-box"></div>
+        <div class="qr-url-row">
+          <code id="qr-url-text" class="qr-url-text">...</code>
+          <button type="button" id="btn-copy-url" class="btn btn-sm btn-soft">ចម្លង</button>
+        </div>
+      </div>
+
+      <!-- Viewer (Read-Only) Access Status inside Connect Modal -->
+      <div id="connect-viewer-callout" class="viewer-callout hidden">
+        <div class="viewer-callout-head">
+          <strong>សិទ្ធិអ្នកទាញយក (មើល &amp; ទាញយក — មិនអាចលុបបាន)</strong>
+          <span id="connect-viewer-status" class="role-badge is-viewer">បានបើក</span>
+        </div>
+        <p id="connect-viewer-desc" class="hint-text"></p>
+        <button type="button" id="btn-open-viewer-settings" class="btn btn-sm btn-secondary" style="align-self:flex-start;">
+          កំណត់ / ប្តូរពាក្យសម្ងាត់អ្នកទាញយក
+        </button>
+      </div>
+
+      <ol id="connect-steps-list" class="connect-steps">
+        <li>យកទូរសព្ទផ្សេងទៀត <strong>Scan QR Code</strong> ខាងលើ (ឬផ្ញើ Link ទៅបើកក្នុង Safari/Chrome)។</li>
+        <li>ចូលប្រើដោយប្រើ <strong>ពាក្យសម្ងាត់ Admin ឬ ពាក្យសម្ងាត់អ្នកទាញយក</strong>។</li>
+        <li>ចុច <strong>Add to Home Screen</strong> ដើម្បីដាក់ដូច App — ពេលអ្នក Upload ឬ Update File ទូរសព្ទផ្សេងនឹងឃើញ និងទាញយកបានភ្លាមៗ។</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ================= ADD / UPDATE FILE MODAL ================= -->
+  <div id="item-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="item-modal-title">ផ្ទុកឯកសារថ្មី</h2>
+        <button type="button" class="icon-btn close-modal" data-close="item-modal" aria-label="បិទ">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="item-type-tabs" class="segmented-tabs modal-tabs">
+        <button type="button" id="type-tab-file" class="seg-btn active" data-type="file">ឯកសារ / File</button>
+        <button type="button" id="type-tab-note" class="seg-btn" data-type="note">អក្សរ / កំណត់ចំណាំ</button>
+      </div>
+
+      <form id="item-form" class="form-stack">
+        <div id="current-file-info" class="current-file-card hidden">
+          <div class="current-file-label">File បច្ចុប្បន្ន</div>
+          <div class="current-file-row">
+            <strong id="current-file-name"></strong>
+            <span id="current-file-meta" class="version-pill">v1</span>
+          </div>
+        </div>
+
+        <div id="file-picker-group" class="field">
+          <label for="item-file-input" id="file-picker-label">ជ្រើសរើសឯកសារ ឬរូបភាព</label>
+          <label for="item-file-input" class="file-dropzone" id="file-dropzone">
+            <input type="file" id="item-file-input" class="sr-only" />
+            <div id="file-dropzone-empty" class="dropzone-placeholder">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span class="dropzone-main" id="dropzone-main-text">ចុចដើម្បីជ្រើសរើស File ឬ រូបភាព</span>
+              <span class="dropzone-sub" id="file-limit-hint">PDF, Word, Excel, ZIP, រូបភាព ។ល។ (រហូតដល់ 50MB)</span>
+            </div>
+            <div id="file-selected-preview" class="file-selected hidden">
+              <img id="file-selected-thumb" class="selected-thumb hidden" alt="" />
+              <div class="selected-meta">
+                <strong id="file-selected-name"></strong>
+                <span id="file-selected-size"></span>
+              </div>
+              <span class="change-file-tag">ប្តូរ</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="item-title" id="item-title-label">ចំណងជើង (ទុកទទេដើម្បីប្រើឈ្មោះ File)</label>
+          <input type="text" id="item-title" placeholder="ឧ. របាយការណ៍ប្រចាំខែ, ឯកសារការងារ..." maxlength="150" />
+        </div>
+
+        <div class="field">
+          <label for="item-folder">ថតឯកសារ (Folder)</label>
+          <select id="item-folder" class="select-input">
+            <option value="">គ្មាន Folder (ទូទៅ)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="item-content" id="item-content-label">កំណត់ចំណាំបន្ថែម (មិនបង្ខំ)</label>
+          <textarea id="item-content" rows="3" placeholder="សរសេរចំណាំអំពី File នេះ ឬអ្វីដែលបាន Update..."></textarea>
+        </div>
+
+        <div id="upload-progress-wrap" class="progress-wrap hidden">
+          <div class="progress-label">
+            <span id="upload-progress-text">កំពុងផ្ទុកឡើង...</span>
+            <span id="upload-progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="upload-progress-bar" class="progress-bar"></div>
+          </div>
+        </div>
+
+        <p id="item-form-error" class="error-box hidden" role="alert"></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary close-modal" data-close="item-modal">បោះបង់</button>
+          <button type="submit" id="item-save-btn" class="btn btn-primary">រក្សាទុក</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= PREVIEW MODAL ================= -->
+  <div id="preview-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <div class="modal-sheet modal-sheet-lg">
+      <div class="modal-header">
+        <div class="preview-header-text">
+          <h2 id="preview-title">ព័ត៌មាន</h2>
+          <span id="preview-meta" class="preview-meta"></span>
+        </div>
+        <button type="button" class="icon-btn close-modal" data-close="preview-modal" aria-label="បិទ">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="preview-body" class="preview-body"></div>
+
+      <div class="modal-footer preview-actions">
+        <button type="button" id="preview-btn-copy" class="btn btn-soft hidden">ចម្លងអក្សរ</button>
+        <button type="button" id="preview-btn-download" class="btn btn-primary hidden">ទាញយក File</button>
+        <button type="button" id="preview-btn-edit" class="btn btn-secondary">Update File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ACCOUNT / SETTINGS MODAL ================= -->
+  <div id="account-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h2 id="account-modal-title">ការកំណត់ និងសុវត្ថិភាព</h2>
+        <button type="button" class="icon-btn close-modal" data-close="account-modal" aria-label="បិទ">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="account-info-card" style="margin-bottom: 14px;">
+        <div class="account-row">
+          <span class="label-muted">សិទ្ធិប្រើប្រាស់</span>
+          <strong id="settings-role-text">Admin</strong>
+        </div>
+        <div class="account-row">
+          <span class="label-muted">ប្រព័ន្ធ Sync</span>
+          <strong id="settings-mode-text">Theansea Sync</strong>
+        </div>
+        <div id="settings-email-row" class="account-row hidden">
+          <span class="label-muted">គណនី</span>
+          <strong id="settings-email-text"></strong>
+        </div>
+      </div>
+
+      <!-- Theme Picker (White / Black) + Background Lock -->
+      <div class="settings-section" id="theme-settings-section">
+        <div class="settings-section-head">
+          <h3>ផ្ទៃខាងក្រោយ (ស / ខ្មៅ)</h3>
+          <span id="theme-status-badge" class="role-badge">ផ្ទៃ ស</span>
+        </div>
+        <div class="segmented-tabs" style="margin-bottom: 10px;">
+          <button type="button" id="btn-theme-light" class="seg-btn active">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span>ផ្ទៃ ស</span>
+          </button>
+          <button type="button" id="btn-theme-dark" class="seg-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span>ផ្ទៃ ខ្មៅ</span>
+          </button>
+        </div>
+        <div class="theme-lock-row">
+          <div class="theme-lock-label">
+            <strong>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Lock ផ្ទៃខាងក្រោយ</span>
+            </strong>
+            <span id="theme-lock-desc">ចាក់សោផ្ទៃខាងក្រោយ កុំឱ្យផ្លាស់ប្តូរ ស/ខ្មៅ រែចុះឡើង</span>
+          </div>
+          <label class="switch-toggle" aria-label="Lock ផ្ទៃខាងក្រោយ">
+            <input type="checkbox" id="toggle-theme-lock" />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Admin-only: Cloud Publish -->
+      <div id="cloud-publish-section" class="settings-section hidden">
+        <div class="settings-section-head">
+          <h3>Theansea Cloud (4G/5G &amp; Offline)</h3>
+          <span class="role-badge is-viewer">Auto-Sync</span>
+        </div>
+        <p class="hint-text" style="margin-bottom:8px;">
+          រាល់ពេល Admin Upload / Update / លុប File កម្មវិធីនឹង Encrypt (AES-256) ហើយបញ្ជូនឡើង Link ខាងក្រោមដោយស្វ័យប្រវត្តិ៖
+        </p>
+        <code id="cloud-publish-url" class="qr-url-text" style="display:block;margin-bottom:10px;">https://suostheansea.github.io/theansea/</code>
+        <button type="button" id="btn-cloud-publish" class="btn btn-soft btn-sm btn-full">បញ្ជូនឡើង Cloud ឥឡូវនេះ</button>
+      </div>
+
+      <!-- Admin-only on Cloud Phone: GitHub Write Token -->
+      <div id="cloud-admin-token-section" class="settings-section hidden">
+        <div class="settings-section-head">
+          <h3>សិទ្ធិ Admin 4G/5G (Upload/លុបពីទូរសព្ទ)</h3>
+          <span id="cloud-token-status" class="role-badge is-warn">មិនទាន់ភ្ជាប់</span>
+        </div>
+        <p class="hint-text" style="margin-bottom:8px;">
+          ដាក់ GitHub Token (សិទ្ធិ <code>Contents: Read &amp; Write</code> លើ Repo <code>theansea</code>) ម្ដងលើទូរសព្ទ Admin នេះ ដើម្បី Upload / Update / លុប File បានផ្ទាល់តាម 4G/5G ដោយមិនបាច់បើកកុំព្យូទ័រ។
+        </p>
+        <form id="cloud-token-form" class="form-stack">
+          <div class="field">
+            <input type="password" id="cloud-token-input" placeholder="github_pat_... ឬ ghp_..." autocomplete="off" />
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">រក្សាទុក Token</button>
+            <button type="button" id="btn-clear-cloud-token" class="btn btn-danger-soft btn-sm hidden">ដកចេញ</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Admin-only: Viewer Password -->
+      <div id="viewer-settings-section" class="settings-section hidden">
+        <div class="settings-section-head">
+          <h3>ពាក្យសម្ងាត់អ្នកទាញយក (Read-Only)</h3>
+          <span id="viewer-pwd-status" class="role-badge">មិនទាន់កំណត់</span>
+        </div>
+        <p class="hint-text" style="margin-bottom: 10px;">
+          ឱ្យពាក្យសម្ងាត់នេះទៅអ្នកដទៃដើម្បីចូល <strong>មើល និងទាញយក File តែប៉ុណ្ណោះ</strong> (គ្មានសិទ្ធិលុប ឬកែប្រែ — មានតែ Admin ម្នាក់គត់ដែលលុបបាន)។
+        </p>
+        <form id="viewer-password-form" class="form-stack">
+          <div class="field">
+            <label for="vp-new">ពាក្យសម្ងាត់អ្នកទាញយក (ខុសពីពាក្យសម្ងាត់ Admin)</label>
+            <input type="text" id="vp-new" placeholder="ឧ. 0000 ឬ theansea123 (យ៉ាងតិច ៤ តួ)" minlength="4" autocomplete="off" />
+          </div>
+          <p id="vp-error" class="error-box hidden" role="alert"></p>
+          <div class="btn-row">
+            <button type="submit" id="vp-submit-btn" class="btn btn-primary btn-sm" style="flex:1;">រក្សាទុក</button>
+            <button type="button" id="vp-disable-btn" class="btn btn-danger-soft btn-sm hidden">បិទសិទ្ធិអ្នកទាញយក</button>
+          </div>
+        </form>
+      </div>
+
+      <form id="change-password-form" class="form-stack" style="margin-bottom: 16px;">
+        <h3 class="settings-subhead">ប្តូរពាក្យសម្ងាត់ Admin</h3>
+        <div id="cp-current-field" class="field">
+          <label for="cp-current">ពាក្យសម្ងាត់ចាស់</label>
+          <input type="password" id="cp-current" placeholder="វាយពាក្យសម្ងាត់បច្ចុប្បន្ន" />
+        </div>
+        <div class="field">
+          <label for="cp-new">ពាក្យសម្ងាត់ថ្មី</label>
+          <input type="password" id="cp-new" placeholder="យ៉ាងតិច ៤ តួអក្សរ" minlength="4" required />
+        </div>
+        <p id="cp-error" class="error-box hidden" role="alert"></p>
+        <button type="submit" id="cp-submit-btn" class="btn btn-secondary btn-full">ប្តូរពាក្យសម្ងាត់ Admin</button>
+      </form>
+
+      <button type="button" id="btn-logout" class="btn btn-danger-soft btn-full">ចាកចេញ (Logout)</button>
+    </div>
+  </div>
+
+  <!-- ================= INSTALL TO HOME SCREEN MODAL ================= -->
+  <div id="install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h2 id="install-modal-title">ដាក់ App លើអេក្រង់ទូរសព្ទ</h2>
+        <button type="button" class="icon-btn close-modal" data-close="install-modal" aria-label="បិទ">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="install-native-box" class="install-card hidden">
+        <p class="hint-text" style="margin-bottom:10px;">ទូរសព្ទរបស់អ្នកគាំទ្រការដំឡើងផ្ទាល់ ១ ចុច។</p>
+        <button type="button" id="btn-install-native" class="btn btn-primary btn-full">ដំឡើង Theansea លើអេក្រង់ឥឡូវនេះ</button>
+      </div>
+
+      <div id="install-inapp-warn" class="error-box hidden" style="margin-bottom:12px;">
+        អ្នកកំពុងបើកក្នុង Telegram/Messenger/Facebook។ សូមចុចប៊ូតុង More ឬ Safari ដើម្បី <strong>Open in Chrome ឬ Safari</strong> ជាមុនសិន ទើបអាចដាក់លើអេក្រង់ទូរសព្ទបាន។
+      </div>
+
+      <div class="install-guide-section" id="install-guide-ios">
+        <h3>សម្រាប់ iPhone / iPad (Safari — Offline 100%)</h3>
+        <div id="ios-https-setup-box" class="ios-https-box">
+          <p class="hint-text" style="margin-bottom:8px;">
+            ដើម្បីឱ្យ <strong>Theansea</strong> បើកប្រើបាន <strong>១០០% ពេលបិទ Wi-Fi</strong> សូមដំឡើង Certificate តែ ១ ដងគត់៖
+          </p>
+          <ol class="connect-steps" style="margin-bottom:10px;">
+            <li>ចុចប៊ូតុង <strong>១. ទាញយក iPhone Profile</strong> ខាងក្រោម រួចចុច <strong>Allow</strong>។</li>
+            <li>ចូល iPhone <strong>Settings</strong> → <strong>Profile Downloaded</strong> → <strong>Theansea Local Root CA</strong> → <strong>Install</strong>។</li>
+            <li>ចូល <strong>Settings → General → About → Certificate Trust Settings</strong> រួចបើក <strong>Theansea Local Root CA</strong>។</li>
+            <li>ត្រឡប់មក Safari ចុច <strong>២. បើក HTTPS Offline</strong> រួចចុច <strong>Share → Add to Home Screen → Add</strong>។</li>
+          </ol>
+          <div class="btn-row">
+            <a id="btn-download-ios-cert" href="/theansea.mobileconfig" class="btn btn-primary btn-sm" style="flex:1;text-decoration:none;">១. ទាញយក Profile</a>
+            <a id="btn-open-local-https" href="#" class="btn btn-secondary btn-sm" style="flex:1;text-decoration:none;">២. បើក HTTPS</a>
+          </div>
+        </div>
+        <div id="ios-https-ready-box" class="info-box hidden" style="margin-bottom:4px;">
+          អ្នកកំពុងប្រើ <strong>HTTPS Offline Mode</strong> រួចហើយ។ ចុចប៊ូតុង <strong>Share → Add to Home Screen → Add</strong> ដើម្បីប្រើ Offline ១០០% ទោះបិទ Wi-Fi។
+        </div>
+      </div>
+
+      <div class="install-guide-section" id="install-guide-android">
+        <h3>សម្រាប់ Android (Chrome / Samsung)</h3>
+        <ol class="connect-steps">
+          <li>ត្រូវប្រាកដថាបើកក្នុង <strong>Chrome</strong> (បើបើកតាម Telegram/Messenger សូមជ្រើស <strong>Open in Chrome</strong> ជាមុនសិន)។</li>
+          <li>ចុចម៉ឺនុយ (ចំណុច ៣ នៅខាងលើស្តាំ)។</li>
+          <li>ជ្រើស <strong>Add to Home screen (បន្ថែមទៅអេក្រង់ដើម)</strong> រួចចុច <strong>Add</strong>។</li>
+          <li><em>(បើប្រើ Samsung Internet៖ ចុច Menu ខាងក្រោម → Add page to → Home screen)</em></li>
+        </ol>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary close-modal" data-close="install-modal">យល់ព្រម</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CREATE / RENAME FOLDER MODAL ================= -->
+  <div id="folder-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="folder-modal-title">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h2 id="folder-modal-title">បង្កើត Folder ថ្មី</h2>
+        <button type="button" class="icon-btn close-modal" data-close="folder-modal" aria-label="បិទ">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="folder-form" class="form-stack">
+        <div class="field">
+          <label for="folder-name-input">ឈ្មោះ Folder</label>
+          <input type="text" id="folder-name-input" placeholder="ឧ. ការងារ, មេរៀន, រូបភាព, ឯកសារផ្ទាល់ខ្លួន..." maxlength="60" required />
+        </div>
+        <p id="folder-form-error" class="error-box hidden" role="alert"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary close-modal" data-close="folder-modal">បោះបង់</button>
+          <button type="submit" id="folder-save-btn" class="btn btn-primary">រក្សាទុក</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= CONFIRM DELETE MODAL ================= -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h2 id="confirm-title">បញ្ជាក់ការលុប</h2>
+        <button type="button" class="icon-btn close-modal" data-close="confirm-modal" aria-label="បិទ">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p id="confirm-message" class="confirm-message">តើអ្នកពិតជាចង់លុបទិន្នន័យនេះមែនទេ? ទិន្នន័យនឹងត្រូវលុបចេញពីគ្រប់ទូរសព្ទទាំងអស់។</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary close-modal" data-close="confirm-modal">បោះបង់</button>
+        <button type="button" id="btn-confirm-delete" class="btn btn-danger">លុបចេញ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
